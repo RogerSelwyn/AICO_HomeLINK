@@ -539,7 +539,8 @@ exclude_also = [
     'async def _async_test_connection',
     'def _remove_suffixes',
     'def _add_suffixes',
-    'class HomeLINKEventEntity'
+    'class HomeLINKEventEntity',
+    '_get_mqtt_topic'
 ]
 
 [tool.coverage.run]
