@@ -14,7 +14,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.dispatcher import dispatcher_send
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailedUnreachable,
+)
 from homeassistant.util import dt as dt_util
 from pyhomelink import HomeLINKApi
 from pyhomelink.device import Device
@@ -122,7 +125,7 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
             if not self._error:
                 _LOGGER.warning("Error communicating with HL API: %s", str(api_err))
                 self._error = True
-            raise UpdateFailed(
+            raise UpdateFailedUnreachable(
                 translation_domain=DOMAIN,
                 translation_key="error_communicating_with_api",
                 translation_placeholders={
@@ -134,7 +137,7 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
             if not self._error:
                 _LOGGER.warning("Timeout communicating with HL API: %s", err_traceback)
                 self._error = True
-            raise UpdateFailed(
+            raise UpdateFailedUnreachable(
                 translation_domain=DOMAIN,
                 translation_key="timeout_communicating_with_api",
                 translation_placeholders={
