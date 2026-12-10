@@ -5,14 +5,12 @@
 - [Use UpdateFailedUnreachable](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/1428f77dc2cfbe8dd8f02614b572fd4014a8541d) - @RogerSelwyn
 - [Add connectivity method](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/e03755e42441a3e6ac08aa93b35c204b1fc7ad66) - @RogerSelwyn
 
-### ⬆️ Dependencies
-- [update dependency pytest-homeassistant to v2026.11.3 (#149)](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/f0e0a6ba5beac1be89c130179aa8c2e585f2b2fd) - @renovate[bot]
-- [Bump HA Core to 2026.12](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/cccc2dbfd5c73ffb14375e2a131fcbd93d429e00) - @RogerSelwyn
-
 ### 📚 Documentation
 - [Exclude install instructions from marketplace readme](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/dc016773f429f28c1caedfd198c634e77b63c011) - @RogerSelwyn
 
 ### ✅ Test
+- [update dependency pytest-homeassistant to v2026.11.3 (#149)](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/f0e0a6ba5beac1be89c130179aa8c2e585f2b2fd) - @renovate[bot]
+- [Bump HA Core to 2026.12](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/cccc2dbfd5c73ffb14375e2a131fcbd93d429e00) - @RogerSelwyn
 - [Unpin HA core version](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/a231779eebf5bc41fe2332e3fa742a494f54c30e) - @RogerSelwyn
 - [Tidy up tests](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/9cb15e7012e74a21b94bb1cf2c8764a171e831bb) - @RogerSelwyn
 
