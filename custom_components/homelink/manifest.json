@@ -4,6 +4,7 @@
   "categories": ["security_safety.smoke_co_alarms", "sensors.air_quality"],
   "codeowners": ["@rogerselwyn"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": ["application_credentials", "mqtt", "webhook"],
   "documentation": "https://github.com/RogerSelwyn/AICO_HomeLINK",
   "integration_type": "hub",
