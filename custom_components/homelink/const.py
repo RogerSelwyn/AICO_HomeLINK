@@ -109,6 +109,7 @@ INTEGRATIONS_URL = "https://dashboard.live.homelync.io/#/pages/admin/integration
 
 KNOWN_DEVICES_ID = "id"
 KNOWN_DEVICES_CHILDREN = "children"
+KNOWN_DEVICES_GRANDCHILDREN = "grandchildren"
 KNOWN_DEVICES_DEVICEID = "deviceid"
 KNOWN_DEVICES_MODEL = "model"
 

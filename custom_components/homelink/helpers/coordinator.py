@@ -49,6 +49,7 @@ from ..const import (
     HOMELINK_LOOKUP_EVENTTYPE,
     KNOWN_DEVICES_CHILDREN,
     KNOWN_DEVICES_DEVICEID,
+    KNOWN_DEVICES_GRANDCHILDREN,
     KNOWN_DEVICES_ID,
     KNOWN_DEVICES_MODEL,
     MODELTYPE_GATEWAY,
@@ -237,9 +238,10 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
 
         known_properties = deepcopy(self._known_properties)
         await self._async_check_for_deletes(known_properties, coord_properties)
-        new_properties = self._check_for_adds(known_properties, coord_properties)
-        for new_property in new_properties:
-            self._create_property_device(new_property)
+        self._check_for_adds(known_properties, coord_properties)
+        # new_properties = self._check_for_adds(known_properties, coord_properties)
+        # for new_property in new_properties:
+        #     self._create_property_device(new_property)
 
     def _build_known_properties(self) -> None:
         # Build list of known properties as a one time activity (which is maintained)
@@ -259,9 +261,22 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
                     if device_child.via_device_id == device.id
                 }
 
+                for child in children.values():
+                    if child[KNOWN_DEVICES_MODEL] != ATTR_ALARM.capitalize():
+                        grandchildren = {
+                            next(iter(device_grandchild.identifiers))[1]: {
+                                KNOWN_DEVICES_DEVICEID: device_grandchild.id,
+                                KNOWN_DEVICES_MODEL: device_grandchild.model,
+                            }
+                            for device_grandchild in devices
+                            if device_grandchild.via_device_id
+                            == child[KNOWN_DEVICES_DEVICEID]
+                        }
+
                 self._known_properties[next(iter(device.identifiers))[1]] = {
                     KNOWN_DEVICES_ID: device.id,
                     KNOWN_DEVICES_CHILDREN: children,
+                    KNOWN_DEVICES_GRANDCHILDREN: grandchildren,
                 }
 
     async def _async_check_for_deletes(
@@ -271,36 +286,56 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
         # If it is in the new list, check its devices are in the new list, if not then delete
         for known_property, device_key in known_properties.items():
             if known_property not in coord_properties:
-                for known_device, child_device in device_key[
-                    KNOWN_DEVICES_CHILDREN
-                ].items():
-                    await self._async_delete_device_and_entities(
-                        child_device[KNOWN_DEVICES_DEVICEID]
-                    )
-                    self._known_properties[known_property][KNOWN_DEVICES_CHILDREN].pop(
-                        known_device
-                    )
+                await self._async_process_property_children(
+                    known_property, KNOWN_DEVICES_GRANDCHILDREN, device_key
+                )
+                await self._async_process_property_children(
+                    known_property, KNOWN_DEVICES_CHILDREN, device_key
+                )
+
                 await self._async_delete_device_and_entities(
                     device_key[KNOWN_DEVICES_ID]
                 )
                 self._known_properties.pop(known_property)
             else:
-                coord_property = coord_properties[known_property]
-                for known_device, child_device in device_key[
-                    KNOWN_DEVICES_CHILDREN
-                ].items():
-                    if (
-                        known_device in coord_property[COORD_DEVICES]
-                        or child_device[KNOWN_DEVICES_MODEL].lower() == ATTR_ALARM
-                    ):
-                        continue
+                await self._async_process_children(
+                    known_property,
+                    KNOWN_DEVICES_GRANDCHILDREN,
+                    coord_properties,
+                    device_key,
+                )
 
-                    await self._async_delete_device_and_entities(
-                        child_device[KNOWN_DEVICES_DEVICEID]
-                    )
-                    self._known_properties[known_property][KNOWN_DEVICES_CHILDREN].pop(
-                        known_device
-                    )
+                await self._async_process_children(
+                    known_property,
+                    KNOWN_DEVICES_CHILDREN,
+                    coord_properties,
+                    device_key,
+                )
+
+    async def _async_process_property_children(
+        self, known_property, attribute, device_key
+    ):
+        for known_device, child_device in device_key[attribute].items():
+            await self._async_delete_device_and_entities(
+                child_device[KNOWN_DEVICES_DEVICEID]
+            )
+            self._known_properties[known_property][attribute].pop(known_device)
+
+    async def _async_process_children(
+        self, known_property, attribute, coord_properties, device_key
+    ):
+        coord_property = coord_properties[known_property]
+        for known_device, child_device in device_key[attribute].items():
+            if (
+                known_device in coord_property[COORD_DEVICES]
+                or child_device[KNOWN_DEVICES_MODEL].lower() == ATTR_ALARM
+            ):
+                continue
+
+            await self._async_delete_device_and_entities(
+                child_device[KNOWN_DEVICES_DEVICEID]
+            )
+            self._known_properties[known_property][attribute].pop(known_device)
 
     def _check_for_adds(
         self, known_properties: dict, coord_properties: dict[str, Any]
@@ -312,12 +347,15 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
 
         # If first refresh, create property devices
 
-        new_properties = []
+        # new_properties = []
         if not self._first_refresh:
             added = False
             for hl_property_key, hl_property in coord_properties.items():
                 if hl_property_key not in known_properties:
-                    new_properties.append(hl_property_key)
+                    # new_properties.append(hl_property_key)
+                    self._create_property_device(
+                        hl_property_key, hl_property[COORD_GATEWAY_KEY]
+                    )
                     dispatcher_send(self.hass, HOMELINK_ADD_PROPERTY, hl_property_key)
                     added = True
                 else:
@@ -326,6 +364,10 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
                             device_key
                             not in self._known_properties[hl_property_key][
                                 KNOWN_DEVICES_CHILDREN
+                            ]
+                            and device_key
+                            not in self._known_properties[hl_property_key][
+                                KNOWN_DEVICES_GRANDCHILDREN
                             ]
                         ):
                             dispatcher_send(
@@ -340,18 +382,27 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
             if added:
                 self._known_properties = {}
         else:
-            new_properties.extend(iter(coord_properties))
+            # new_properties.extend(iter(coord_properties))
+            for key, value in coord_properties.items():
+                self._create_property_device(key, value[COORD_GATEWAY_KEY])
 
             self._first_refresh = False
-        return new_properties
 
-    def _create_property_device(self, property_key):
-        self._device_registry.async_get_or_create(
+        # return new_properties
+
+    def _create_property_device(self, property_key, gateway_key):
+        device = self._device_registry.async_get_or_create(
             config_entry_id=self.config_entry.entry_id,
             identifiers={(DOMAIN, property_key)},
             manufacturer=ATTR_HOMELINK,
             name=property_key,
             model=ATTR_PROPERTY.capitalize(),
+            configuration_url=DASHBOARD_URL,
+        )
+        self._device_registry.async_get_or_create(
+            config_entry_id=self.config_entry.entry_id,
+            identifiers={(DOMAIN, gateway_key)},
+            via_device_id=device.id,
             configuration_url=DASHBOARD_URL,
         )
 

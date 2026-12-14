@@ -128,6 +128,7 @@ class HomeLINKDeviceEntity(CoordinatorEntity[HomeLINKDataCoordinator]):
             self._identifiers,
             self._parent_key,
             self._device,
+            self._gateway_key,
         )
 
     @callback

@@ -150,6 +150,7 @@ class HomeLINKDeviceEvent(HomeLINKEventEntity):
         self._parent_key = hl_property_key
         self._device = device
         self._identifiers = {build_device_identifiers(device_key)}
+        self._gateway_key = gateway_key
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -160,6 +161,7 @@ class HomeLINKDeviceEvent(HomeLINKEventEntity):
             self._identifiers,
             self._parent_key,
             self._device,
+            self._gateway_key,
         )
 
 

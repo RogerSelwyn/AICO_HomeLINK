@@ -71,12 +71,14 @@ def device_device_info(
     identifiers: set[tuple[str, str]],
     parent_key: str,
     device: Device,
+    gateway_key: str,
 ) -> DeviceInfo:
     """Device device information."""
+    via_key = parent_key if next(iter(identifiers))[1] == gateway_key else gateway_key
     return DeviceInfo(
         identifiers=identifiers,
         name=f"{parent_key} {device.location} {device.modeltype}",
-        via_device_id=_get_via_device_id(hass, entry, (DOMAIN, parent_key)).id,
+        via_device_id=_get_via_device_id(hass, entry, (DOMAIN, via_key)).id,
         manufacturer=device.manufacturer,
         model=device.modeltype,
         model_id=device.model,

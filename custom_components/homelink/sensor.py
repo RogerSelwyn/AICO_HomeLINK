@@ -342,6 +342,7 @@ class HomeLINKReadingSensor(HomeLINKDeviceEntity, SensorEntity):
             self._identifiers,
             self._parent_key,
             self._device,
+            self._gateway_key,
         )
 
     def _update_attributes(self) -> None:
