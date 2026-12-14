@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.3.0 (2026/12/14)
+### 🧰 Maintenance
+- [Restructure device connectivity](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/288874a46d9581feb6d636495e56fb07f2322715) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v2.3.0](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/be4c37f2f93cf880fb1dfd4e1db0c37f59c213cc) - @RogerSelwyn
+
+
+
+
 ## v2.2.2 (2026/12/10)
 ### 🧰 Maintenance
 - [Use UpdateFailedUnreachable](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/1428f77dc2cfbe8dd8f02614b572fd4014a8541d) - @RogerSelwyn
