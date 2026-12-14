@@ -263,17 +263,15 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
 
                 grandchildren = {}
                 for child in children.values():
-                    grandchildren.update(
-                        {
-                            next(iter(device_grandchild.identifiers))[1]: {
-                                KNOWN_DEVICES_DEVICEID: device_grandchild.id,
-                                KNOWN_DEVICES_MODEL: device_grandchild.model,
-                            }
-                            for device_grandchild in devices
-                            if device_grandchild.via_device_id
-                            == child[KNOWN_DEVICES_DEVICEID]
+                    grandchildren |= {
+                        next(iter(device_grandchild.identifiers))[1]: {
+                            KNOWN_DEVICES_DEVICEID: device_grandchild.id,
+                            KNOWN_DEVICES_MODEL: device_grandchild.model,
                         }
-                    )
+                        for device_grandchild in devices
+                        if device_grandchild.via_device_id
+                        == child[KNOWN_DEVICES_DEVICEID]
+                    }
 
                 self._known_properties[next(iter(device.identifiers))[1]] = {
                     KNOWN_DEVICES_ID: device.id,
