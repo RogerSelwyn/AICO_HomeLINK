@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.3.1 (2026/12/14)
+### 🧰 Maintenance
+- [Move energy meter to property from gateway](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/d08fb5536551d1ec230472117150d103f4cd0dbe) - @RogerSelwyn
+
+### 🔖 Release
+- [Release v2.3.1](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/ce71e69b8e90f7ca65601a6be5255af19fd32b5d) - @RogerSelwyn
+
+
+
+
 ## v2.3.0 (2026/12/14)
 ### 🧰 Maintenance
 - [Restructure device connectivity](https://github.com/RogerSelwyn/AICO_HomeLINK/commit/288874a46d9581feb6d636495e56fb07f2322715) - @RogerSelwyn
