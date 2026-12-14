@@ -261,9 +261,10 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
                     if device_child.via_device_id == device.id
                 }
 
+                grandchildren = {}
                 for child in children.values():
-                    if child[KNOWN_DEVICES_MODEL] != ATTR_ALARM.capitalize():
-                        grandchildren = {
+                    grandchildren.update(
+                        {
                             next(iter(device_grandchild.identifiers))[1]: {
                                 KNOWN_DEVICES_DEVICEID: device_grandchild.id,
                                 KNOWN_DEVICES_MODEL: device_grandchild.model,
@@ -272,6 +273,7 @@ class HomeLINKDataCoordinator(DataUpdateCoordinator):
                             if device_grandchild.via_device_id
                             == child[KNOWN_DEVICES_DEVICEID]
                         }
+                    )
 
                 self._known_properties[next(iter(device.identifiers))[1]] = {
                     KNOWN_DEVICES_ID: device.id,

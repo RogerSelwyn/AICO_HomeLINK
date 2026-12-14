@@ -21,6 +21,7 @@ from ..const import (
     ATTR_SUB_TYPE,
     ATTR_TOPIC,
     DOMAIN,
+    MODELLIST_ENERGY,
     MODELTYPE_GATEWAY,
     MQTT_ACTIONTIMESTAMP,
 )
@@ -74,7 +75,11 @@ def device_device_info(
     gateway_key: str,
 ) -> DeviceInfo:
     """Device device information."""
-    via_key = parent_key if next(iter(identifiers))[1] == gateway_key else gateway_key
+    via_key = (
+        parent_key
+        if device.modeltype == MODELTYPE_GATEWAY or device.modeltype in MODELLIST_ENERGY
+        else gateway_key
+    )
     return DeviceInfo(
         identifiers=identifiers,
         name=f"{parent_key} {device.location} {device.modeltype}",
